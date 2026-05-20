@@ -9,18 +9,15 @@ interface CreateBriteMarkerProps {
     lng: number;
     lat: number;
     markerType: string;
-    // You can add custom data fields here later (e.g., locationId, name)
 }
 
 export const createBriteMarker = ({ map, lng, lat, markerType }: CreateBriteMarkerProps): maptiler.Marker => {
     const markerEl = document.createElement('div');
+
     const root = createRoot(markerEl);
     root.render(<FontAwesomeIcon icon={faMapMarkerAlt} className={markerType} />);
 
-    // 3. Create the MapTiler marker using the element and bind it to the map
-    const marker = new maptiler.Marker({ element: markerEl })
+    return new maptiler.Marker({ element: markerEl })
         .setLngLat([lng, lat])
         .addTo(map);
-
-    return marker;
 };

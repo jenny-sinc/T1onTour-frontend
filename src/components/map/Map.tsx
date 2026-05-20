@@ -1,13 +1,14 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as maptiler from '@maptiler/sdk';
 import "@maptiler/sdk/dist/maptiler-sdk.css";
 import "./Map.css";
 import configData from '../../config';
 import { createBriteMarker } from './utils/markers';
+import { fetchLocations } from '../../services/locations';
+import { stubMapMarkers } from '../../stubData/stubMapMarkers';
 
 maptiler.config.apiKey = configData.MAPTILER_API_KEY;
 
-// import { fetchLocations } from '../../services/locations';
 // import { supabase } from '../../utils/supabase';
 
 // export default function Map() {
@@ -45,28 +46,15 @@ maptiler.config.apiKey = configData.MAPTILER_API_KEY;
 //         loadLocations();
 //     }, []);
 
-//     return (
-//         <div>
-//             <h1>Map Component</h1>
-//             <h3>Locations:</h3>
-//             <ul>
-//                 {locations.map((location: any) => (
-//                     <li key={location.id}>
-//                         {location.name}
-//                     </li>
-//                 ))}
-//             </ul>
-//         </div>
-//     );
-// }
-
 export default function Map() {
 
     const mapContainer = useRef<HTMLDivElement>(null);
     const map = useRef<maptiler.Map | null>(null);
 
+    const [locations, setLocations] = useState<any[]>([]);
+
     const center = { lng: -1.548756, lat: 53.794253 };
-    const zoom = 10;
+    const zoom = 12;
 
 
     useEffect(() => {
@@ -79,9 +67,14 @@ export default function Map() {
             zoom: zoom
         });
 
-        if (map.current) {
-            createBriteMarker({ map: map.current, lng: center.lng, lat: center.lat, markerType: "map-current-location-pin" });
-        }
+        createBriteMarker({
+            map: map.current,
+            lng: center.lng,
+            lat: center.lat,
+            markerType: "map-current-location-pin"
+        });
+
+        fetchLocations().then(setLocations).catch(console.error);
 
         return () => {
             if (map.current) {
@@ -90,6 +83,24 @@ export default function Map() {
             }
         };
     }, []);
+
+    useEffect(() => {
+        if (!map.current) return;
+
+        const dataToDisplay = stubMapMarkers
+        // locations.length > 0 ? locations : stubMapMarkers;
+
+        dataToDisplay.forEach(loc => {
+            createBriteMarker({
+                map: map.current!,
+                lng: loc.longitude,
+                lat: loc.latitude,
+                markerType: "map-search-result-pin"
+            });
+            console.log(loc)
+        });
+
+    }, [locations, map.current]);
 
     return (
         <div
