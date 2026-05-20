@@ -3,6 +3,7 @@ import * as maptiler from '@maptiler/sdk';
 import "@maptiler/sdk/dist/maptiler-sdk.css";
 import "./Map.css";
 import configData from '../../config';
+import { createBriteMarker } from './utils/markers';
 
 maptiler.config.apiKey = configData.MAPTILER_API_KEY;
 
@@ -65,21 +66,23 @@ export default function Map() {
     const map = useRef<maptiler.Map | null>(null);
 
     const center = { lng: -1.548756, lat: 53.794253 };
-    const zoom = 4;
+    const zoom = 10;
+
 
     useEffect(() => {
-        // Prevent double initialization if React StrictMode runs twice
         if (map.current || !mapContainer.current) return;
 
         map.current = new maptiler.Map({
-            // Pass the ref directly instead of targeting a global DOM string ID
             container: mapContainer.current,
             style: maptiler.MapStyle.STREETS,
             center: [center.lng, center.lat],
             zoom: zoom
         });
 
-        // Cleanup configuration to release memory when component destroys
+        if (map.current) {
+            createBriteMarker({ map: map.current, lng: center.lng, lat: center.lat, markerType: "map-current-location-pin" });
+        }
+
         return () => {
             if (map.current) {
                 map.current.remove();

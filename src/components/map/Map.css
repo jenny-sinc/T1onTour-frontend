@@ -6,7 +6,12 @@
     width: 100%;
 }
 
-.maplibregl-ctrl-top-right,
-.maplibregl-ctrl-top-left {
-    z-index: 2;
+.map-current-location-pin {
+    font-size: 2rem !important;
+    color: var(--bs-danger);
+}
+
+.map-search-result-pin {
+    font-size: 2rem !important;
+    color: var(--bs-primary-text-emphasis);
 }
