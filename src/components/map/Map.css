@@ -9,9 +9,11 @@
 .map-current-location-pin {
     font-size: 2rem !important;
     color: var(--bs-danger);
+    filter: drop-shadow(2px 2px 0px #000);
 }
 
 .map-search-result-pin {
     font-size: 2rem !important;
-    color: var(--bs-primary-text-emphasis);
+    color: var(--bs-primary);
+    filter: drop-shadow(2px 2px 0px var(--bs-primary-text-emphasis));
 }
