@@ -4,58 +4,37 @@ import "@maptiler/sdk/dist/maptiler-sdk.css";
 import "./Map.css";
 import configData from '../../config';
 import { createBriteMarker } from './utils/markers';
-import { fetchLocations } from '../../services/locations';
+import {
+    // fetchLocations,
+    fetchLocationsInView
+} from '../../services/locations';
 import { stubMapMarkers } from '../../stubData/stubMapMarkers';
+import { Button } from 'react-bootstrap';
 
 maptiler.config.apiKey = configData.MAPTILER_API_KEY;
 
-// import { supabase } from '../../utils/supabase';
-
-// export default function Map() {
-//     const [locations, setLocations] = useState<Location[]>([])
-
-//     type Location = {
-//         id: number
-//         name: string
-//         insulin_type: string
-//         brand?: string
-//         format?: string
-//         last_verified?: EpochTimeStamp
-//         location: any
-//     }
-
-//     async function fetchLocations(): Promise<Location[]> {
-//         const { data, error } = await supabase
-//             .from('locations')
-//             .select('*')
-
-//         if (error) throw error
-//         return data ?? []
-//     }
-
-//     useEffect(() => {
-//         async function loadLocations() {
-//             try {
-//                 const locations = await fetchLocations();
-//                 setLocations(locations);
-//             } catch (error) {
-//                 console.error('Error fetching locations:', error);
-//             }
-//         }
-
-//         loadLocations();
-//     }, []);
-
 export default function Map() {
-
     const mapContainer = useRef<HTMLDivElement>(null);
     const map = useRef<maptiler.Map | null>(null);
 
+    const [showSearchBtn, setShowSearchBtn] = useState(false);
+
     const [locations, setLocations] = useState<any[]>([]);
-
     const center = { lng: -1.548756, lat: 53.794253 };
-    const zoom = 12;
+    const zoom = 15;
 
+    const handleSearchArea = async () => {
+        if (!map.current) return;
+        const bounds = map.current.getBounds();
+        const data = await fetchLocationsInView({
+            minLat: bounds.getSouth(),
+            minLng: bounds.getWest(),
+            maxLat: bounds.getNorth(),
+            maxLng: bounds.getEast()
+        });
+        setLocations(data);
+        setShowSearchBtn(false);
+    };
 
     useEffect(() => {
         if (map.current || !mapContainer.current) return;
@@ -67,6 +46,8 @@ export default function Map() {
             zoom: zoom
         });
 
+        map.current.on('moveend', () => setShowSearchBtn(true));
+
         createBriteMarker({
             map: map.current,
             lng: center.lng,
@@ -74,7 +55,7 @@ export default function Map() {
             markerType: "map-current-location-pin"
         });
 
-        fetchLocations().then(setLocations).catch(console.error);
+        handleSearchArea();
 
         return () => {
             if (map.current) {
@@ -87,16 +68,17 @@ export default function Map() {
     useEffect(() => {
         if (!map.current) return;
 
-        const dataToDisplay = stubMapMarkers
-        // locations.length > 0 ? locations : stubMapMarkers;
-
-        dataToDisplay.forEach(loc => {
-            createBriteMarker({
-                map: map.current!,
-                lng: loc.longitude,
-                lat: loc.latitude,
-                markerType: "map-search-result-pin"
-            });
+        locations.forEach(loc => {
+            const lng = loc.lng || loc.longitude;
+            const lat = loc.lat || loc.latitude;
+            if (typeof lng === 'number' && typeof lat === 'number' && !isNaN(lng)) {
+                createBriteMarker({
+                    map: map.current!,
+                    lng: lng,
+                    lat: lat,
+                    markerType: "map-search-result-pin"
+                });
+            }
             console.log(loc)
         });
 
@@ -110,6 +92,16 @@ export default function Map() {
                 height: '100%'
             }}
         >
+            {showSearchBtn && (
+                <Button
+                    className="position-absolute top-0 start-50 translate-middle-x mt-3 z-index-3 shadow"
+                    variant="success"
+                    style={{ zIndex: 3 }}
+                    onClick={handleSearchArea}
+                >
+                    Search this area
+                </Button>
+            )}
             <div ref={mapContainer} className="map-view-container h-100 w-100 rounded" />
         </div>
     );
