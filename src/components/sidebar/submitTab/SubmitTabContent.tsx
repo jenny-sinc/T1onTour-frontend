@@ -11,15 +11,16 @@ export default function SubmitTabContent() {
     const [submitSuccess, setSubmitSuccess] = useState(false)
     const [location, setLocation] = useState('');
     const [notes, setNotes] = useState('');
-    const [types, setTypes] = useState({ longActing: true, fastActing: true });
+    const [types, setTypes] = useState({ longActing: true, rapidActing: true });
     const [insulinFormats, setInsulinFormats] = useState({ vial: true, cartridge: true, prefill: true });
+    const [coords, setCoords] = useState<{ lng: number; lat: number } | null>(null);
 
     const handleToggleType = (name: string) => {
         setTypes(prev => ({ ...prev, [name]: !prev[name as keyof typeof types] }));
     };
 
     const handleSelectAllTypes = (checked: boolean) => {
-        setTypes({ longActing: checked, fastActing: checked });
+        setTypes({ longActing: checked, rapidActing: checked });
     };
 
     const handleToggleFormat = (name: string) => {
@@ -52,6 +53,10 @@ export default function SubmitTabContent() {
             <LocationInput
                 value={location}
                 onChange={setLocation}
+                onSelectLocation={(newCoords) => {
+                    setCoords(newCoords);
+                    console.log("New Coords Selected:", newCoords);
+                }}
             />
             <InsulinTypeSelector
                 insulinTypes={types}

@@ -9,8 +9,8 @@ interface InsulinTypeSelectorProps {
 }
 
 export const InsulinTypeSelector = ({ insulinTypes, onToggle, onSelectAll, tooltipText }: InsulinTypeSelectorProps) => {
-    const allSelected = insulinTypes.longActing && insulinTypes.fastActing;
-    const isIndeterminate = (insulinTypes.longActing || insulinTypes.fastActing) && !allSelected;
+    const allSelected = insulinTypes.longActing && insulinTypes.rapidActing;
+    const isIndeterminate = (insulinTypes.longActing || insulinTypes.rapidActing) && !allSelected;
 
     return (
         <Form.Group className="mb-3">
@@ -31,7 +31,7 @@ export const InsulinTypeSelector = ({ insulinTypes, onToggle, onSelectAll, toolt
                 />
                 <Form.Check
                     type="checkbox" label="Fast acting"
-                    checked={insulinTypes.fastActing} onChange={() => onToggle('fastActing')}
+                    checked={insulinTypes.rapidActing} onChange={() => onToggle('rapidActing')}
                 />
             </div>
         </Form.Group>

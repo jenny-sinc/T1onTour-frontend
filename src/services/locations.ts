@@ -1,19 +1,19 @@
 import { supabase } from '../utils/supabase';
 
-// export async function fetchLocations(lng: number, lat: number, radius: number) {
-//     const { data, error } = await supabase.rpc('get_locations_in_radius', {
-//         long: lng,
-//         lat: lat,
-//         radius_m: radius,
-//     });
+export async function fetchLocationsByRadius(lng: number, lat: number, radius: number) {
+    const { data, error } = await supabase.rpc('get_locations_in_radius', {
+        long: lng,
+        lat: lat,
+        radius_m: radius,
+    });
 
-//     if (error) {
-//         console.error("Supabase RPC Error:", error);
-//         throw error;
-//     }
+    if (error) {
+        console.error("Supabase RPC Error:", error);
+        throw error;
+    }
 
-//     return data ?? []; 
-// }
+    return data ?? [];
+}
 
 export async function fetchLocationsInView(bounds: { minLat: number, minLng: number, maxLat: number, maxLng: number }) {
     const { data, error } = await supabase.rpc('get_locations_in_view', {

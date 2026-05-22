@@ -1,29 +1,36 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as maptiler from '@maptiler/sdk';
 import "@maptiler/sdk/dist/maptiler-sdk.css";
 import "./Map.css";
 import configData from '../../config';
 import { createBriteMarker } from './utils/markers';
-import {
-    // fetchLocations,
-    fetchLocationsInView
-} from '../../services/locations';
-import { stubMapMarkers } from '../../stubData/stubMapMarkers';
+import { fetchLocationsInView } from '../../services/locations';
+import { selectVisibleMarkers } from '../../store/selectors';
+import { setRawLocations } from '../../store/slices/searchSlice';
 import { Button } from 'react-bootstrap';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../../store';
+import { useMapInitialization } from '../../hooks/useMapInitialization';
+import { SearchAreaButton } from './components/SearchAreaButton';
+
 
 maptiler.config.apiKey = configData.MAPTILER_API_KEY;
 
 export default function Map() {
+    const dispatch = useDispatch();
     const mapContainer = useRef<HTMLDivElement>(null);
-    const map = useRef<maptiler.Map | null>(null);
-
+    const markersRef = useRef<maptiler.Marker[]>([]);
     const [showSearchBtn, setShowSearchBtn] = useState(false);
 
-    const [locations, setLocations] = useState<any[]>([]);
-    const center = { lng: -1.548756, lat: 53.794253 };
-    const zoom = 15;
+    // Redux State
+    const searchCoords = useSelector((state: RootState) => state.search.searchCoords);
+    const rawLocations = useSelector((state: RootState) => state.search.rawLocations);
+    const visibleMarkers = useSelector(selectVisibleMarkers);
 
-    const handleSearchArea = async () => {
+    // ----------------------------------- inisitialize map
+    const { map, userLocationMarkerRef, isLoaded } = useMapInitialization(mapContainer, searchCoords);
+
+    const handleSearchArea = useCallback(async () => {
         if (!map.current) return;
         const bounds = map.current.getBounds();
         const data = await fetchLocationsInView({
@@ -32,76 +39,65 @@ export default function Map() {
             maxLat: bounds.getNorth(),
             maxLng: bounds.getEast()
         });
-        setLocations(data);
+        dispatch(setRawLocations(data));
         setShowSearchBtn(false);
-    };
+    }, [dispatch, map]);
+
 
     useEffect(() => {
-        if (map.current || !mapContainer.current) return;
-
-        map.current = new maptiler.Map({
-            container: mapContainer.current,
-            style: maptiler.MapStyle.STREETS,
-            center: [center.lng, center.lat],
-            zoom: zoom
-        });
+        if (!map.current || !isLoaded) return;
 
         map.current.on('moveend', () => setShowSearchBtn(true));
-
-        createBriteMarker({
-            map: map.current,
-            lng: center.lng,
-            lat: center.lat,
-            markerType: "map-current-location-pin"
-        });
-
         handleSearchArea();
+    }, [isLoaded, handleSearchArea]);
 
-        return () => {
-            if (map.current) {
-                map.current.remove();
-                map.current = null;
-            }
-        };
-    }, []);
-
+    // ------------------------------------ pan on location change
     useEffect(() => {
-        if (!map.current) return;
+        if (!map.current || !userLocationMarkerRef.current) return;
 
-        locations.forEach(loc => {
-            const lng = loc.lng || loc.longitude;
-            const lat = loc.lat || loc.latitude;
-            if (typeof lng === 'number' && typeof lat === 'number' && !isNaN(lng)) {
-                createBriteMarker({
-                    map: map.current!,
-                    lng: lng,
-                    lat: lat,
-                    markerType: "map-search-result-pin"
-                });
-            }
-            console.log(loc)
+        const newPoint: [number, number] = [searchCoords.lng, searchCoords.lat];
+        userLocationMarkerRef.current.setLngLat(newPoint);
+
+        if (rawLocations.length > 0) {
+            const bounds = new maptiler.LngLatBounds();
+            bounds.extend(newPoint);
+            rawLocations.forEach(loc => bounds.extend([loc.lng, loc.lat]));
+            map.current.fitBounds(bounds, { padding: 50, maxZoom: 15 });
+        } else {
+            map.current.flyTo({ center: newPoint, zoom: 14 });
+        }
+
+        setShowSearchBtn(false);
+    }, [searchCoords, rawLocations]);
+
+    // 3. Render Green Pins (Only once map is loaded)
+    useEffect(() => {
+        if (!map.current || !isLoaded) return;
+
+        console.log("Visible Markers count:", visibleMarkers.length);
+
+        markersRef.current.forEach(m => m.remove());
+        markersRef.current = [];
+
+        visibleMarkers.forEach(loc => {
+            const m = createBriteMarker({
+                map: map.current!,
+                lng: loc.lng,
+                lat: loc.lat,
+                markerType: "map-search-result-pin"
+            });
+            markersRef.current.push(m);
         });
+    }, [visibleMarkers, isLoaded]);
 
-    }, [locations, map.current]);
+
 
     return (
         <div
             className="bg-secondary rounded border border-2 position-relative w-100 flex-grow-1"
-            style={{
-                minHeight: '400px',
-                height: '100%'
-            }}
+            style={{ minHeight: '400px', height: '100%' }}
         >
-            {showSearchBtn && (
-                <Button
-                    className="position-absolute top-0 start-50 translate-middle-x mt-3 z-index-3 shadow"
-                    variant="success"
-                    style={{ zIndex: 3 }}
-                    onClick={handleSearchArea}
-                >
-                    Search this area
-                </Button>
-            )}
+            {showSearchBtn && <SearchAreaButton onClick={handleSearchArea} />}
             <div ref={mapContainer} className="map-view-container h-100 w-100 rounded" />
         </div>
     );

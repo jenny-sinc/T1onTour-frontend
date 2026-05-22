@@ -10,10 +10,12 @@
     font-size: 2rem !important;
     color: var(--bs-danger);
     filter: drop-shadow(2px 2px 0px #000);
+    z-index: 5;
 }
 
 .map-search-result-pin {
     font-size: 2rem !important;
     color: var(--bs-primary);
     filter: drop-shadow(2px 2px 0px var(--bs-primary-text-emphasis));
+    z-index: 5;
 }
