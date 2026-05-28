@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as maptiler from '@maptiler/sdk';
+// import { GeocodingControl } from "@maptiler/geocoding-control/maptilersdk";
 import "@maptiler/sdk/dist/maptiler-sdk.css";
 import "./Map.css";
 import configData from '../../config';
@@ -15,6 +16,7 @@ import { SearchAreaButton } from './components/SearchAreaButton';
 
 
 maptiler.config.apiKey = configData.MAPTILER_API_KEY;
+// maptilerClient.config.apiKey = configData.MAPTILER_CLIENT_API_KEY;
 
 export default function Map() {
     const dispatch = useDispatch();
@@ -58,14 +60,14 @@ export default function Map() {
         const newPoint: [number, number] = [searchCoords.lng, searchCoords.lat];
         userLocationMarkerRef.current.setLngLat(newPoint);
 
-        if (rawLocations.length > 0) {
-            const bounds = new maptiler.LngLatBounds();
-            bounds.extend(newPoint);
-            rawLocations.forEach(loc => bounds.extend([loc.lng, loc.lat]));
-            map.current.fitBounds(bounds, { padding: 50, maxZoom: 15 });
-        } else {
-            map.current.flyTo({ center: newPoint, zoom: 14 });
-        }
+        // if (rawLocations.length > 0) {
+        //     const bounds = new maptiler.LngLatBounds();
+        //     bounds.extend(newPoint);
+        //     rawLocations.forEach(loc => bounds.extend([loc.lng, loc.lat]));
+        //     map.current.fitBounds(bounds, { padding: 50, maxZoom: 15 });
+        // } else {
+        map.current.flyTo({ center: newPoint, zoom: 14 });
+        // }
 
         setShowSearchBtn(false);
     }, [searchCoords, rawLocations]);
@@ -90,7 +92,11 @@ export default function Map() {
         });
     }, [visibleMarkers, isLoaded]);
 
-
+    // useEffect(() => {
+    //     if (!map.current || !isLoaded) return;
+    //     const gc = new GeocodingControl();
+    //     map.current.addControl(gc);
+    // });
 
     return (
         <div

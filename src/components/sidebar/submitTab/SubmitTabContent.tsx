@@ -5,8 +5,12 @@ import { InsulinTypeSelector } from '../common/InsulinTypeSelector';
 import { InsulinFormatSelector } from '../common/InsulinFormatSelector';
 import FreeText from './formComponents/FreeText';
 import SuccessModal from '../common/SuccessModal';
+import { setSearchCoords } from '../../../store/slices/searchSlice';
+import { useDispatch } from 'react-redux';
 
 export default function SubmitTabContent() {
+
+    const dispatch = useDispatch();
 
     const [submitSuccess, setSubmitSuccess] = useState(false)
     const [location, setLocation] = useState('');
@@ -14,6 +18,7 @@ export default function SubmitTabContent() {
     const [types, setTypes] = useState({ longActing: true, rapidActing: true });
     const [insulinFormats, setInsulinFormats] = useState({ vial: true, cartridge: true, prefill: true });
     const [coords, setCoords] = useState<{ lng: number; lat: number } | null>(null);
+    const [geoJson, setGeoJson] = useState<GeoJSON.Point | null>(null);
 
     const handleToggleType = (name: string) => {
         setTypes(prev => ({ ...prev, [name]: !prev[name as keyof typeof types] }));
@@ -53,9 +58,11 @@ export default function SubmitTabContent() {
             <LocationInput
                 value={location}
                 onChange={setLocation}
-                onSelectLocation={(newCoords) => {
+                onSelectLocation={(newCoords, geometry) => {
                     setCoords(newCoords);
                     console.log("New Coords Selected:", newCoords);
+                    setGeoJson(geometry);
+                    dispatch(setSearchCoords(newCoords));
                 }}
             />
             <InsulinTypeSelector

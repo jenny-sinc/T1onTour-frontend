@@ -18,6 +18,7 @@ export default function SearchTabContent() {
     const [searchLocation, setSearchLocation] = useState('');
     const [loading, setLoading] = useState(false);
     const [coords, setCoords] = useState<{ lng: number; lat: number } | null>(null);
+    const [geoJson, setGeoJson] = useState<GeoJSON.Point | null>(null);
 
     const handleDistanceChange = (val: number) => {
         dispatch(setFilters({ distance: val }));
@@ -69,6 +70,7 @@ export default function SearchTabContent() {
             insulinTypes: filters.insulinTypes,
             insulinFormats: filters.insulinFormats,
             coords: coords,
+            geoJson: geoJson,
         };
         console.log("Search Data Object:", searchData);
 
@@ -102,9 +104,11 @@ export default function SearchTabContent() {
             <LocationInput
                 value={searchLocation}
                 onChange={setSearchLocation}
-                onSelectLocation={(newCoords) => {
+                onSelectLocation={(newCoords, geometry) => {
                     setCoords(newCoords);
                     console.log("New Coords Selected:", newCoords);
+                    setGeoJson(geometry);
+                    dispatch(setSearchCoords(newCoords));
                 }}
             />
             <DistanceRange

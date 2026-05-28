@@ -5,7 +5,7 @@ import * as maptiler from '@maptiler/sdk';
 interface LocationInputProps {
     value: string;
     onChange: (val: string) => void;
-    onSelectLocation: (coords: { lng: number; lat: number }) => void;
+    onSelectLocation: (coords: { lng: number; lat: number }, geometry: GeoJSON.Point) => void;
 }
 
 export const LocationInput = ({ value, onChange, onSelectLocation }: LocationInputProps) => {
@@ -45,7 +45,7 @@ export const LocationInput = ({ value, onChange, onSelectLocation }: LocationInp
         onSelectLocation({
             lng: item.center[0],
             lat: item.center[1]
-        });
+        }, item.geometry);
     };
 
     return (
