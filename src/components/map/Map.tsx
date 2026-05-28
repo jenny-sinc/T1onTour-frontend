@@ -72,7 +72,7 @@ export default function Map() {
         setShowSearchBtn(false);
     }, [searchCoords, rawLocations]);
 
-    // 3. Render Green Pins (Only once map is loaded)
+    //-------------------------------------- rrender Green Pins (Only once map is loaded)
     useEffect(() => {
         if (!map.current || !isLoaded) return;
 
@@ -91,12 +91,6 @@ export default function Map() {
             markersRef.current.push(m);
         });
     }, [visibleMarkers, isLoaded]);
-
-    // useEffect(() => {
-    //     if (!map.current || !isLoaded) return;
-    //     const gc = new GeocodingControl();
-    //     map.current.addControl(gc);
-    // });
 
     return (
         <div
