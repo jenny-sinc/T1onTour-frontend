@@ -24,9 +24,9 @@ export default function Sidebar() {
                     </Nav.Item>
                 </Nav>
 
-                <SidebarNotif
+                {/* <SidebarNotif
                     switchToSubmit={() => setKey('submit')}
-                />
+                /> */}
 
                 <Tab.Content>
                     <Tab.Pane eventKey="search">

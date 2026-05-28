@@ -1,62 +1,128 @@
-import { Form, Button, Tooltip, OverlayTrigger } from 'react-bootstrap';
+import { Form, Button, Spinner } from 'react-bootstrap';
 import { useState } from 'react';
 import { DistanceRange } from './formComponents/DistanceRange';
 import { LocationInput } from '../common/LocationInput';
 import { InsulinTypeSelector } from '../common/InsulinTypeSelector';
 import { InsulinFormatSelector } from '../common/InsulinFormatSelector';
 import { getTooltipText } from '../../../utils/helperFunctions';
+import { UseSelector, useDispatch, useSelector } from 'react-redux';
+import { setFilters, setRawLocations, setSearchCoords } from '../../../store/slices/searchSlice';
+import { RootState } from '../../../store';
+import { fetchLocationsByRadius } from '../../../services/locations';
 
 export default function SearchTabContent() {
 
-    const [location, setLocation] = useState('');
-    const [distance, setDistance] = useState(5);
-    const [insulinTypes, setInsulinTypes] = useState({ longActing: true, fastActing: true });
-    const [insulinFormats, setInsulinFormats] = useState({ vial: true, cartridge: true, prefill: true });
+    const dispatch = useDispatch();
+    const filters = useSelector((state: RootState) => state.search.filters);
+
+    const [searchLocation, setSearchLocation] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [coords, setCoords] = useState<{ lng: number; lat: number } | null>(null);
+    const [geoJson, setGeoJson] = useState<GeoJSON.Point | null>(null);
+
+    const handleDistanceChange = (val: number) => {
+        dispatch(setFilters({ distance: val }));
+    };
 
     const handleToggleType = (name: string) => {
-        setInsulinTypes(prev => ({ ...prev, [name]: !prev[name as keyof typeof insulinTypes] }));
+        const typeKey = name as keyof typeof filters.insulinTypes
+        const newTypes = { ...filters.insulinTypes, [typeKey]: !filters.insulinTypes[typeKey] };
+        dispatch(setFilters({ insulinTypes: newTypes }))
     };
 
     const handleSelectAllTypes = (checked: boolean) => {
-        setInsulinTypes({ longActing: checked, fastActing: checked });
+        const newTypes = {
+            longActing: checked,
+            rapidActing: checked
+        };
+        dispatch(setFilters({ insulinTypes: newTypes }));
     };
 
     const handleToggleFormat = (name: string) => {
-        setInsulinFormats(prev => ({ ...prev, [name]: !prev[name as keyof typeof insulinFormats] }));
+        const formatKey = name as keyof typeof filters.insulinFormats;
+        const newFormats = {
+            ...filters.insulinFormats,
+            [formatKey]: !filters.insulinFormats[formatKey]
+        };
+        dispatch(setFilters({ insulinFormats: newFormats }));
     };
 
     const handleSelectAllFormats = (checked: boolean) => {
-        setInsulinFormats({ vial: checked, cartridge: checked, prefill: checked });
+        const newFormats = {
+            vial: checked,
+            cartridge: checked,
+            prefill: checked
+        };
+        dispatch(setFilters({ insulinFormats: newFormats }));
     };
 
-    const handleSearch = () => {
+    const handleSearch = async () => {
+        if (!coords) {
+            alert("Please select a location from the dropdown first.");
+            return;
+        }
+
+        setLoading(true);
+
         const searchData = {
-            location,
-            distance,
-            insulinTypes: insulinTypes,
-            insulinFormats: insulinFormats,
+            location: searchLocation,
+            distance: filters.distance,
+            insulinTypes: filters.insulinTypes,
+            insulinFormats: filters.insulinFormats,
+            coords: coords,
+            geoJson: geoJson,
         };
         console.log("Search Data Object:", searchData);
+
+        dispatch(setSearchCoords(coords))
+        dispatch(setFilters(
+            {
+                insulinTypes: searchData.insulinTypes,
+                insulinFormats: searchData.insulinFormats,
+                distance: filters.distance,
+            }
+        ))
+
+        try {
+            const data = await fetchLocationsByRadius(
+                coords.lng,
+                coords.lat,
+                filters.distance * 1000
+            );
+            dispatch(setRawLocations(data));
+            console.log("Results found:", data.length);
+        } catch (err) {
+            console.error("Search failed:", err);
+        } finally {
+            setLoading(false);
+        }
+
     };
 
     return (
         <Form >
             <LocationInput
-                value={location}
-                onChange={setLocation}
+                value={searchLocation}
+                onChange={setSearchLocation}
+                onSelectLocation={(newCoords, geometry) => {
+                    setCoords(newCoords);
+                    console.log("New Coords Selected:", newCoords);
+                    setGeoJson(geometry);
+                    dispatch(setSearchCoords(newCoords));
+                }}
             />
             <DistanceRange
-                value={distance}
-                onChange={setDistance}
+                value={filters.distance}
+                onChange={handleDistanceChange}
             />
             <InsulinTypeSelector
-                insulinTypes={insulinTypes}
+                insulinTypes={filters.insulinTypes}
                 onToggle={handleToggleType}
                 onSelectAll={handleSelectAllTypes}
                 tooltipText={getTooltipText('insulinType')}
             />
             <InsulinFormatSelector
-                insulinFormats={insulinFormats}
+                insulinFormats={filters.insulinFormats}
                 onToggle={handleToggleFormat}
                 onSelectAll={handleSelectAllFormats}
                 tooltipText={getTooltipText('insulinFormat')}
@@ -65,8 +131,23 @@ export default function SearchTabContent() {
                 variant="primary"
                 className="w-100"
                 onClick={handleSearch}
+                disabled={loading}
             >
-                Search
+                {loading ? (
+                    <>
+                        <Spinner
+                            as="span"
+                            animation="border"
+                            size="sm"
+                            role="status"
+                            aria-hidden="true"
+                            className="me-2"
+                        />
+                        Searching...
+                    </>
+                ) : (
+                    "Search"
+                )}
             </Button>
         </Form>
     );
