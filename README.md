@@ -1,46 +1,64 @@
-# Getting Started with Create React App
+# 🌍 T1 on Tour: Global T1D Resource Map
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+[![License: AGPL v3](https://shields.io)](https://gnu.org)
 
-## Available Scripts
+Insulin Finder is a community-driven, open-source web application designed to help travellers with Type 1 Diabetes locate hospitals, clinics, and pharmacies stocking insulin in unfamiliar countries. 
 
-In the project directory, you can run:
+Navigating foreign healthcare systems while managing insulin supplies can be stressful and dangerous. This platform crowdsources medical locations globally, allowing travellers to find the resources they need quickly and safely. The web app is completely free, does not require premium sign-up fees, and is built for the global T1D community.
 
-### `npm start`
+🔗 **Live Web Application:** [TBC](TBC) 
+TBC...
+---
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## 🛠️ Tech Stack
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+- **Frontend:** React (Create React App) & TypeScript
+- **Styling:** Bootstrap & Bootswatch (Brite theme)
+- **Backend & Database:** Supabase 
 
-### `npm test`
+---
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## 🚀 Local Development Setup
 
-### `npm run build`
+To run this application locally on your machine for development or testing, follow these steps.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Prerequisites
+Make sure you have the following installed on your machine:
+- [Node.js](https://nodejs.org) 
+- [npm](https://npmjs.com) 
+- [Git](https://git-scm.com)
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Step 1: Clone the Repository
+```bash
+git clone https://github.com/jenny-sinc/t1ot-frontend.git
+cd t1ot-frontend
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Step 2: Install Dependencies
+Install the required packages using npm:
+```bash
+npm install
+```
 
-### `npm run eject`
+### Step 3: Configure Environment Variables
+Copy the example environment configuration file to create your local variables:
+```bash
+cp .env.example .env
+```
+Open the newly created `.env` file and populate it with your local development keys or your assigned sandbox credentials.
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+### Step 4: Run the Application
+Start the local webpack development server:
+```bash
+npm start
+```
+Your browser should automatically open to [http://localhost:3000](http://localhost:3000).
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+---
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+## 🛡️ License & Medical Disclaimer
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-or-later)**. See the `LICENSE` file for details.
 
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+### ⚠️ Important Medical Disclaimer
+*T1 on Tour is a crowdsourced location directory tool. The information provided on this platform is for general informational purposes only. It does not constitute medical advice. Users must independently verify that facilities are open and have appropriate insulin types available before traveling in an emergency.*
