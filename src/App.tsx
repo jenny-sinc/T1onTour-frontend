@@ -4,7 +4,7 @@ import Sidebar from './components/sidebar/Sidebar';
 import Footer from './components/footer/Footer';
 import NavBar from './components/navBar/NavBar';
 import Map from './components/map/Map';
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AboutPage } from './components/pages/AboutPage';
 import { ContributePage } from './components/pages/ContributePage';
 import { SupportPage } from './components/pages/SupportPage';

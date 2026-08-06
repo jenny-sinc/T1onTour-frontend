@@ -4,8 +4,6 @@ import { ContributorsSection } from './contributePageComponents/ContributorsSect
 import { TechStackSection } from './contributePageComponents/TechStackSection';
 import { CleanCodeSection } from './contributePageComponents/CleanCodeSection';
 
-
-
 export const ContributePage = () => {
 
     return (
