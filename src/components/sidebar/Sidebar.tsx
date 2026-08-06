@@ -3,13 +3,24 @@ import SubmitTabContent from './submitTab/SubmitTabContent'
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Tab, Tabs, Nav } from 'react-bootstrap';
+import { useLocation } from 'react-router-dom';
 import SidebarNotif from './common/SidebarNotif';
 
 export default function Sidebar() {
 
+    const location = useLocation();
     const [key, setKey] = useState('search');
+
+    useEffect(() => {
+        const routeState = location.state as { activeTab?: string } | null;
+
+        if (routeState?.activeTab) {
+            setKey(routeState.activeTab);
+            window.history.replaceState({}, document.title);
+        }
+    }, [location]);
 
     return (
 

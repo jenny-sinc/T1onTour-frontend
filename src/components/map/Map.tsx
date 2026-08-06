@@ -7,8 +7,7 @@ import configData from '../../config';
 import { createBriteMarker } from './utils/markers';
 import { fetchLocationsInView } from '../../services/locations';
 import { selectVisibleMarkers } from '../../store/selectors';
-import { setRawLocations } from '../../store/slices/searchSlice';
-import { Button } from 'react-bootstrap';
+import { setRawLocations, setSearchCoords } from '../../store/slices/searchSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import { useMapInitialization } from '../../hooks/useMapInitialization';
@@ -16,7 +15,6 @@ import { SearchAreaButton } from './components/SearchAreaButton';
 
 
 maptiler.config.apiKey = configData.MAPTILER_API_KEY;
-// maptilerClient.config.apiKey = configData.MAPTILER_CLIENT_API_KEY;
 
 export default function Map() {
     const dispatch = useDispatch();
@@ -24,10 +22,40 @@ export default function Map() {
     const markersRef = useRef<maptiler.Marker[]>([]);
     const [showSearchBtn, setShowSearchBtn] = useState(false);
 
+    // Fallback co-ords if location not shared: Sugarloaf Mountain 
+    const FALLBACK_CENTER: [number, number] = [-43.1559, -22.9492];
+    const DEFAULT_ZOOM = 14;
+
     // Redux State
     const searchCoords = useSelector((state: RootState) => state.search.searchCoords);
     const rawLocations = useSelector((state: RootState) => state.search.rawLocations);
     const visibleMarkers = useSelector(selectVisibleMarkers);
+
+    // ------------------------------------ NEW: Handle Geolocation on Mount
+    useEffect(() => {
+        // Helper function to dispatch coordinates to Redux safely
+        const updateStartingPosition = (lng: number, lat: number) => {
+            dispatch(setSearchCoords({ lng, lat }));
+        };
+
+        if ('geolocation' in navigator) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    // Success: Browser granted permission and found hardware location
+                    updateStartingPosition(position.coords.longitude, position.coords.latitude);
+                },
+                (error) => {
+                    // Error: User denied access or GPS timed out. Fallback to Rio.
+                    console.warn("Geolocation denied/failed. Defaulting to Sugarloaf Mountain:", error.message);
+                    updateStartingPosition(FALLBACK_CENTER[0], FALLBACK_CENTER[1]);
+                },
+                { enableHighAccuracy: true, timeout: 6000 } // Give it 6 seconds max to get a lock
+            );
+        } else {
+            // Browser doesn't support Geolocation at all
+            updateStartingPosition(FALLBACK_CENTER[0], FALLBACK_CENTER[1]);
+        }
+    }, [dispatch]); // Runs exactly once when the Map page opens
 
     // ----------------------------------- inisitialize map
     const { map, userLocationMarkerRef, isLoaded } = useMapInitialization(mapContainer, searchCoords);
@@ -72,7 +100,7 @@ export default function Map() {
         setShowSearchBtn(false);
     }, [searchCoords, rawLocations]);
 
-    // 3. Render Green Pins (Only once map is loaded)
+    //-------------------------------------- rrender Green Pins (Only once map is loaded)
     useEffect(() => {
         if (!map.current || !isLoaded) return;
 
@@ -91,12 +119,6 @@ export default function Map() {
             markersRef.current.push(m);
         });
     }, [visibleMarkers, isLoaded]);
-
-    // useEffect(() => {
-    //     if (!map.current || !isLoaded) return;
-    //     const gc = new GeocodingControl();
-    //     map.current.addControl(gc);
-    // });
 
     return (
         <div

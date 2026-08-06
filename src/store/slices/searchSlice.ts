@@ -17,7 +17,10 @@ const initialState: SearchState = {
         distance: 5,
     },
     rawLocations: [],
-    searchCoords: { lng: -1.548756, lat: 53.794253 },
+    searchCoords: {
+        lng: -43.154554,
+        lat: -22.9494455,
+    },
 };
 
 const searchSlice = createSlice({
