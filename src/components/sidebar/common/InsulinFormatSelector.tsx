@@ -26,15 +26,15 @@ export const InsulinFormatSelector = ({ insulinFormats, onToggle, onSelectAll, t
             />
             <div className="ms-4">
                 <Form.Check
-                    type="checkbox" label="Vial"
+                    type="checkbox" label="Vial (V)"
                     checked={insulinFormats.vial} onChange={() => onToggle('vial')}
                 />
                 <Form.Check
-                    type="checkbox" label="Penfill cartridge"
+                    type="checkbox" label="Penfill cartridge (PC)"
                     checked={insulinFormats.cartridge} onChange={() => onToggle('cartridge')}
                 />
                 <Form.Check
-                    type="checkbox" label="Pre-filled pen"
+                    type="checkbox" label="Pre-filled pen (PP)"
                     checked={insulinFormats.prefill} onChange={() => onToggle('prefill')}
                 />
             </div>

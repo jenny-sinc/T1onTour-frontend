@@ -7,7 +7,7 @@ interface SearchState {
         distance: number;
     };
     rawLocations: any[];
-    searchCoords: { lng: number, lat: number };
+    searchCoords: { lng: number, lat: number } | null;
 }
 
 const initialState: SearchState = {
@@ -17,10 +17,11 @@ const initialState: SearchState = {
         distance: 5,
     },
     rawLocations: [],
-    searchCoords: {
-        lng: -43.154554,
-        lat: -22.9494455,
-    },
+    searchCoords: null,
+    // {
+    // lng: -43.154554,
+    // lat: -22.9494455,
+    // },
 };
 
 const searchSlice = createSlice({
