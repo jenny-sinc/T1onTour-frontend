@@ -19,3 +19,26 @@
     filter: drop-shadow(2px 2px 0px var(--bs-primary-text-emphasis));
     z-index: 5;
 }
+
+.map-search-result-pin svg {
+    color: var(--bs-primary);
+}
+
+.map-search-result-pin.selected svg {
+    color: var(--bs-info);
+}
+
+.custom-bootstrap-popup .maplibregl-popup-content,
+.custom-bootstrap-popup .maptiler-popup-content {
+    background: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: var(--bs-border-radius);
+}
+
+.custom-bootstrap-popup .maplibregl-popup-tip,
+.custom-bootstrap-popup .maptiler-popup-tip {
+    border-top-color: transparent !important;
+    border-bottom-color: transparent !important;
+}

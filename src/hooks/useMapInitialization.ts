@@ -30,7 +30,7 @@ export const useMapInitialization = (mapContainer: React.RefObject<HTMLDivElemen
             map.current?.remove();
             map.current = null;
         };
-    }, []);
+    }, [mapContainer, initialCoords.lng, initialCoords.lat]);
 
     return { map, userLocationMarkerRef, isLoaded };
 };

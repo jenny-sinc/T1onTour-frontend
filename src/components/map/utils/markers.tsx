@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client';
 import * as maptiler from '@maptiler/sdk';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMapMarkerAlt } from '@fortawesome/free-solid-svg-icons';
-import "../Map.css"
+import "../Map.css";
 
 interface CreateBriteMarkerProps {
     map: maptiler.Map;
