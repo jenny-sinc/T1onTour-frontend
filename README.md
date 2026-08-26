@@ -8,7 +8,7 @@ Navigating foreign healthcare systems while managing insulin supplies can be str
 
 🔗 **Live Web Application:** [TBC](TBC) 
 TBC...
----
+--- 
 
 ## 🛠️ Tech Stack
 
