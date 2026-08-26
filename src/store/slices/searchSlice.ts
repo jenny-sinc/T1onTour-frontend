@@ -1,8 +1,9 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { INSULIN_GROUPS } from '../../data/insulinData'; // Adjust path if needed
 
 interface SearchState {
     filters: {
-        insulinTypes: { longActing: boolean; rapidActing: boolean };
+        insulinTypes: string[];
         insulinFormats: { vial: boolean; cartridge: boolean; prefill: boolean };
         distance: number;
     };
@@ -12,7 +13,7 @@ interface SearchState {
 
 const initialState: SearchState = {
     filters: {
-        insulinTypes: { longActing: true, rapidActing: true },
+        insulinTypes: [],
         insulinFormats: { vial: true, cartridge: true, prefill: true },
         distance: 5,
     },

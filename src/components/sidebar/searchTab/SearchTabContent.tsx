@@ -5,14 +5,13 @@ import { LocationInput } from '../common/LocationInput';
 import { InsulinTypeSelector } from '../common/InsulinTypeSelector';
 import { InsulinFormatSelector } from '../common/InsulinFormatSelector';
 import { getTooltipText } from '../../../utils/helperFunctions';
-import { UseSelector, useDispatch, useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { setFilters, setRawLocations, setSearchCoords } from '../../../store/slices/searchSlice';
 import { RootState } from '../../../store';
 import { fetchLocationsByRadius } from '../../../services/locations';
 import ErrorModal from '../common/ErrorModal';
 
 export default function SearchTabContent() {
-
     const dispatch = useDispatch();
     const filters = useSelector((state: RootState) => state.search.filters);
     const searchCoords = useSelector((state: RootState) => state.search.searchCoords);
@@ -25,20 +24,6 @@ export default function SearchTabContent() {
 
     const handleDistanceChange = (val: number) => {
         dispatch(setFilters({ distance: val }));
-    };
-
-    const handleToggleType = (name: string) => {
-        const typeKey = name as keyof typeof filters.insulinTypes
-        const newTypes = { ...filters.insulinTypes, [typeKey]: !filters.insulinTypes[typeKey] };
-        dispatch(setFilters({ insulinTypes: newTypes }))
-    };
-
-    const handleSelectAllTypes = (checked: boolean) => {
-        const newTypes = {
-            longActing: checked,
-            rapidActing: checked
-        };
-        dispatch(setFilters({ insulinTypes: newTypes }));
     };
 
     const handleToggleFormat = (name: string) => {
@@ -61,7 +46,10 @@ export default function SearchTabContent() {
 
     const handleSearch = async () => {
         const hasFormat = Object.values(filters.insulinFormats ?? {}).some(Boolean);
-        const hasType = Object.values(filters.insulinTypes ?? {}).some(Boolean);
+
+        // ─── 1. REFACTORED ARRAY VALIDATION ─────────────────────────────────
+        // Since insulinTypes is now a string array, we just check its length!
+        const hasType = filters.insulinTypes && filters.insulinTypes.length > 0;
 
         if (!hasFormat) {
             setErrorMessage("Please select at least one insulin format.");
@@ -87,13 +75,11 @@ export default function SearchTabContent() {
         console.log("Search Data Object:", searchData);
 
         dispatch(setSearchCoords(searchData.coords));
-        dispatch(setFilters(
-            {
-                insulinTypes: searchData.insulinTypes,
-                insulinFormats: searchData.insulinFormats,
-                distance: filters.distance,
-            }
-        ))
+        dispatch(setFilters({
+            insulinTypes: searchData.insulinTypes,
+            insulinFormats: searchData.insulinFormats,
+            distance: filters.distance,
+        }));
 
         try {
             if (searchData.coords) {
@@ -112,11 +98,10 @@ export default function SearchTabContent() {
         } finally {
             setLoading(false);
         }
-
     };
 
     return (
-        <Form >
+        <Form>
             {errorMessage && (
                 <ErrorModal
                     show={true}
@@ -139,12 +124,16 @@ export default function SearchTabContent() {
                 value={filters.distance}
                 onChange={handleDistanceChange}
             />
+
+            {/* ─── 2. REFACTORED SELECTOR COMPONENT PASSTHROUGH ─────────────── */}
             <InsulinTypeSelector
-                insulinTypes={filters.insulinTypes}
-                onToggle={handleToggleType}
-                onSelectAll={handleSelectAllTypes}
+                selectedIds={filters.insulinTypes}
+                onChange={(updatedIds: string[]) => {
+                    dispatch(setFilters({ insulinTypes: updatedIds }));
+                }}
                 tooltipText={getTooltipText('insulinType')}
             />
+
             <InsulinFormatSelector
                 insulinFormats={filters.insulinFormats}
                 onToggle={handleToggleFormat}
